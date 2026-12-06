@@ -30,8 +30,7 @@ export class BedRoomController {
   };
 
   create = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    const data = req.body as CreateBedRoomRequest;
-
+    const data :CreateBedRoomRequest =req.body ;
     if (
       data.bedroomsNumber === undefined || !data.roomTypeId || !data.description ||
       data.nbMaxClients === undefined || data.sizeInMeterSquare === undefined ||
@@ -58,8 +57,8 @@ export class BedRoomController {
   };
 
   update = async (req: Request<{ id: string }>, res: Response, next: NextFunction): Promise<void> => {
-    const data = req.body as UpdateBedRoomRequest;
-
+    const data : UpdateBedRoomRequest=req.body ;
+  
     try {
       const id = req.params.id;
       const bedRoom = await bedRoomService.updateBedRoom(id, data);
@@ -89,7 +88,8 @@ export class BedRoomController {
 
   async getHotelRooms(req: Request, res: Response) {
     try {
-      const chambres = await bedRoomService.getHotelRooms();
+      const { debut, fin } = req.query;
+      const chambres = await bedRoomService.getHotelRooms(String(debut), String(fin));
       res.status(200).json(chambres);
     } catch (error) {
       res.status(500).json({ message: 'Erreur lors de la récupération des chambres' });

@@ -28,7 +28,7 @@ export class AuthController {
     }
     if (userRequest.passWord.length < 8) {
      res.status(400).json({ message: 'Le mot de passe doit contenir au moins 8 caractères.' });
-     
+     return;
     }
 
     try {
@@ -42,9 +42,6 @@ export class AuthController {
   }
   res.status(500).json({
     message: 'impossible de creer le user.',
-    detail: error.message,
-    code: error.code,
-    sqlMessage: error.sqlMessage,
   });
   return;
 }
@@ -60,7 +57,7 @@ export class AuthController {
       }
 
     
-      const token = signToken({ role: user.roleId });
+      const token = signToken({ id: user.id, role: user.roleId });
 
 
       res.cookie('token', token, {
@@ -73,6 +70,7 @@ export class AuthController {
         user: {
           email: user.email,
           firstName: user.firstName,
+            id: user.id,
           role: user.roleId,
         },
       });
@@ -104,5 +102,3 @@ export class AuthController {
 };
 
 }
-// "email": "alice@example.com",
-//   "passeWord": "motdepasse123"

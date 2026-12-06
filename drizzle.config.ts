@@ -1,5 +1,6 @@
 import type { Config } from 'drizzle-kit';
 import 'dotenv/config';
+import process from 'process';
 export default {
   schema: './src/db/schema.ts',
   out: './drizzle',

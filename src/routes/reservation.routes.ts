@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { ReservationController } from '../controllers/reservation.controller';
 import { verifierUser } from '../middleware/user';
 import { verifierAdmin } from '../middleware/admin';
+import { verifierIdentifiantBank, verifierIdentifiants } from '../middleware/verfierAppId';
 
 export function createReservationRoutes() {
   const router = Router();
@@ -12,7 +13,10 @@ export function createReservationRoutes() {
   router.get('/reservation/:id', verifierUser, controller.getById);
   router.post('/reservation', verifierUser, controller.create);
   router.patch('/reservation/:id', verifierUser, controller.update);
-
+  router.post('/reservationByQuarivago', verifierIdentifiants, controller.createReservationByQuarivago);
+  router.post('/reservation/payer', verifierUser, controller.payer);
+  router.post('/bank/callback',verifierIdentifiantBank, controller.ConfirmationBank);
+  
   // Admin seulement
   router.delete('/reservation/:id', verifierAdmin, controller.deleteReservation );
 

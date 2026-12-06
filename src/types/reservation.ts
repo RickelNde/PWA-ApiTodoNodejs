@@ -7,6 +7,7 @@ export interface Reservation {
   nbPersonnes: number;
   transactionId: string | null;
   status: string;
+  totalPrice: number;
   createdAt: Date;
   updatedAt: Date;
 }

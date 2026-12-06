@@ -10,8 +10,8 @@ export class BedRoomService {
     return await bedRoomRepository.findAll();
   }
 
-  async getBedRoomById(id: string): Promise<BedRoom | null> {
-    if (!id || typeof id !== 'string') {
+   async getBedRoomById(id: string): Promise<BedRoom | null> {
+    if (!id) {
       throw new Error('Invalid bed room ID');
     }
     return await bedRoomRepository.findById(id);
@@ -57,7 +57,7 @@ export class BedRoomService {
   }
 
   
-   async getHotelRooms() {
-    return await bedRoomRepository.findHotelRooms();
-  }
+   async getHotelRooms(debut: string, fin: string) {
+  return await bedRoomRepository.findHotelRooms(new Date(debut), new Date(fin));
+}
 }
