@@ -14,6 +14,7 @@ export function createReservationRoutes() {
   router.post('/reservation', verifierUser, controller.create);
   router.patch('/reservation/:id', verifierUser, controller.update);
   router.post('/reservationByQuarivago', verifierIdentifiants, controller.createReservationByQuarivago);
+  router.get('/reservations/mes-reservations', verifierUser, controller.getByUserId);
   router.post('/reservation/payer', verifierUser, controller.payer);
   router.post('/bank/callback',verifierIdentifiantBank, controller.ConfirmationBank);
   
