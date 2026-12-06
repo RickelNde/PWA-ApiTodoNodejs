@@ -80,6 +80,7 @@ export const reservation = mysqlTable('reservation', {
 
   transactionId: varchar('transactionId', { length: 100 }).unique(),
   status: varchar('status', { length: 20 }).notNull().default('pending'),
+  totalPrice:decimal("totalPrice", { precision: 10, scale: 2 }).notNull(),
 
   created_At: timestamp('created_At').defaultNow().notNull(),
   updated_At: timestamp('updated_At').defaultNow().onUpdateNow().notNull(),

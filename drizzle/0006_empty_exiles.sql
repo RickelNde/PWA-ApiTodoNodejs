@@ -1,0 +1,1 @@
+ALTER TABLE `reservation` ADD `totalPrice` decimal(10,2) NOT NULL;

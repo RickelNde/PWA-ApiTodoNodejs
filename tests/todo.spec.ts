@@ -3,15 +3,6 @@ import assert from 'node:assert/strict';
 import request from 'supertest';
 import { app } from '../src/server'; // super test démarre le serveur pour nous par magie! (<3)
 
-const session = request.agent(app);
-
-
-before(async () => {
-  await session
-    .post('/api/auth/login')
-    .send({ email: 'alice@example.com', passeWord: 'motdepasse123' })
-    .expect(200);
-});
 describe('PATCH /api/todo/:id', () => {
   it('retourne 404 si le todo est introuvable', async () => {
     const response = await request(app)

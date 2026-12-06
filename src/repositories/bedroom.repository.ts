@@ -56,32 +56,32 @@ export class BedRoomRepository {
     await db.delete(bedRooms).where(eq(bedRooms.id, id));
   }
 
-  async findHotelRooms(): Promise<HotelRoomResponse[]> {
-    const rows = await db
-      .select({
-        noChamber: bedRooms.bedroomsNumber,
-        size: bedRooms.sizeInMeterSquare,
-        bedType1: bed1.description,
-        bedType2: bed2.description,
-        price: bedRooms.price,
-        dateAvailableStart: reservation.beginingAt,
-        dateAvailableEnd: reservation.endAt,
-      })
-      .from(bedRooms)
-      .innerJoin(bed1, eq(bedRooms.bed1Id, bed1.id))
-      .leftJoin(bed2, eq(bedRooms.bed2Id, bed2.id))
-      .leftJoin(reservation, eq(reservation.bedroomId, bedRooms.id));
+  async findHotelRooms(debut: Date, fin: Date): Promise<HotelRoomResponse[]> {
+  const toutesLesChambres = await db.select().from(bedRooms);
 
-    return rows.map((row) => ({
-      noChamber: String(row.noChamber),
-      size: row.size,
-      bedType1: row.bedType1,
-      bedType2: row.bedType2 ?? undefined,
-      price: row.price,
-      dateAvailableStart: row.dateAvailableStart!,
-      dateAvailableEnd: row.dateAvailableEnd!,
-    }));
-  }
+  const reservations = await db.select().from(reservation);
+
+  const chambresLibres = toutesLesChambres.filter((chambre) => {
+    const reservee = reservations.some(
+      (r) =>
+        r.bedroomId === chambre.id &&
+        r.status !== 'failed' &&
+        r.beginingAt < fin &&
+        r.endAt > debut,
+    );
+    return !reservee;
+  });
+
+  return chambresLibres.map((chambre) => ({
+    noChamber: String(chambre.bedroomsNumber),
+    size: chambre.sizeInMeterSquare,
+    bedType1: '',
+    bedType2: undefined,
+    price: chambre.price,
+    dateAvailableStart: debut,
+    dateAvailableEnd: fin,
+  }));
+}
 
   private mapToBedRoom(row: any): BedRoom {
     return {

@@ -1,11 +1,12 @@
 import { v4 as uuidv4 } from 'uuid';
 import { ReservationRepository } from '../repositories/reservation.repository';
 import { BedRoomService } from './bedroom.service';
-//import { demanderTransactionId, confirmerTransaction } from './bank.service';
 import { CreateReservationRequest, Reservation, UpdateReservationRequest } from '../types/reservation';
+import { BankService } from './bank.service';
 
 const reservationRepository = new ReservationRepository();
 const bedRoomService = new BedRoomService();
+const bankService = new BankService();
 
 export class ReservationService {
 
@@ -17,7 +18,29 @@ export class ReservationService {
     return reservationRepository.findById(id);
   }
 
- 
+  async getBedroomIdByNumero(numero: string) {
+  return reservationRepository.findBedroomIdByNumber(numero);
+}
+
+async payer(id: string, userBank: string, mdpBank: string) {
+  const reservation = await reservationRepository.findById(id);
+  if (!reservation) {
+    throw new Error('RESERVATION_INTROUVABLE');
+  }
+
+  const reponse: any = await bankService.demanderPaiement(userBank, mdpBank, reservation.totalPrice);
+  return reservationRepository.updateTransaction(id, reponse.transactionId, 'pending');
+}
+async confirmerTransaction(transactionId: string, reussi: boolean) {
+  const reservation = await reservationRepository.findByTransactionId(transactionId);
+  if (!reservation) {
+    throw new Error('TRANSACTION_INTROUVABLE');
+  }
+
+  const status = reussi ? 'completed' : 'failed';
+  return reservationRepository.updateTransaction(reservation.id, transactionId, status);
+}
+
   async createReservation(data: CreateReservationRequest) {
     const debut = new Date(data.beginingAt);
     const fin = new Date(data.endAt);
@@ -31,20 +54,23 @@ export class ReservationService {
       throw new Error('CHAMBRE_INTROUVABLE');
     }
 
+
     if (data.nbPersonnes > chambre.nbMaxClients) {
       throw new Error('TROP_DE_PERSONNES');
     }
+const jours = (fin.getTime() - debut.getTime()) / (1000 * 60 * 60 * 24);
+const prix = Number(chambre.price) * jours;
 
     return reservationRepository.create({
       id: uuidv4(),
       userId: data.userId,
       bedroomId: data.bedroomId,
       nbPersonnes: data.nbPersonnes,
+      totalPrice:prix,
       beginingAt: debut,
       endAt: fin,
     });
   }
-
 
   async updateReservation(id: string, data: UpdateReservationRequest) {
     const existante = await reservationRepository.findById(id);
@@ -110,5 +136,7 @@ if (data.endAt) {
   await reservationRepository.delete(id);
   return existant;
 }
-
+ async getReservationByUserId(id: string) {
+    return reservationRepository.findByUserId(id);
+  }
 }

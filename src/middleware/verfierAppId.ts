@@ -11,3 +11,13 @@ export function verifierIdentifiants(req: Request, res: Response, next: NextFunc
 
   next();
 }
+export function verifierIdentifiantBank(req: Request, res: Response, next: NextFunction) {
+  const appIdBank = req.headers['bank-app-id'];
+  const clientIdBank = req.headers['bank-client-id'];
+
+  if (appIdBank !== process.env.BANK_APP_ID || clientIdBank !== process.env.BANK_CLIENT_ID) {
+    return res.status(401).json({ message: 'Identifiants invalides' });
+  }
+
+  next();
+}

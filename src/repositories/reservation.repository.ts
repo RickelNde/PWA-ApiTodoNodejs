@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { reservation } from '../db/schema';
+import { bedRooms, reservation } from '../db/schema';
 import { db } from '../db/connection';
 import { Reservation, UpdateReservationRequest } from '../types/reservation';
 
@@ -14,6 +14,14 @@ export class ReservationRepository {
     const result = await db.select().from(reservation).where(eq(reservation.id, id)).limit(1);
     return result.length > 0 ? this.mapToReservation(result[0]) : null;
   }
+  async findByTransactionId(transactionId: string) {
+  const result = await db
+    .select()
+    .from(reservation)
+    .where(eq(reservation.transactionId, transactionId))
+    .limit(1);
+  return result.length > 0 ? this.mapToReservation(result[0]) : null;
+}
 
   async create(data: {
     id: string;
@@ -22,8 +30,9 @@ export class ReservationRepository {
     nbPersonnes: number;
     beginingAt: Date;
     endAt: Date;
+    totalPrice:number;
   }): Promise<Reservation> {
-    await db.insert(reservation).values({ ...data, status: 'pending' });
+    await db.insert(reservation).values({ ...data, totalPrice: data.totalPrice.toFixed(2),status: 'pending' });
 
     const result = await this.findById(data.id);
     if (!result) {
@@ -48,7 +57,30 @@ export class ReservationRepository {
     await db.update(reservation).set({ transactionId, status }).where(eq(reservation.id, id));
     return this.findById(id);
   }
+  async findByUserId(userId: string) {
+    return await db
+      .select({
+        id: reservation.id,
+        beginingAt: reservation.beginingAt,
+        endAt: reservation.endAt,
+        nbPersonnes: reservation.nbPersonnes,
+        status: reservation.status,
+        noChambre: bedRooms.bedroomsNumber,
+        price: bedRooms.price,
+        totalPrice: reservation.totalPrice
+      })
+      .from(reservation)
+      .innerJoin(bedRooms, eq(reservation.bedroomId, bedRooms.id))
+      .where(eq(reservation.userId, userId));
+  }
+  async findBedroomIdByNumber(numero: string) {
+  const result = await db.select().from(bedRooms);
+  const chambre = result.find((c) => c.bedroomsNumber === Number(numero));
 
+  return chambre?.id;
+  }
+
+  
   private mapToReservation(row: typeof reservation.$inferSelect): Reservation {
     return {
       id: row.id,
@@ -59,6 +91,7 @@ export class ReservationRepository {
       nbPersonnes: row.nbPersonnes,
       transactionId: row.transactionId,
       status: row.status,
+      totalPrice: Number(row.totalPrice),
       createdAt: row.created_At,
       updatedAt: row.updated_At,
     };
