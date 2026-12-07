@@ -63,8 +63,8 @@ async confirmerTransaction(transactionId: string, reussi: boolean) {
       throw new Error('TROP_DE_PERSONNES');
     }
 const jours = (fin.getTime() - debut.getTime()) / (1000 * 60 * 60 * 24);
-const prix = Number(chambre.price) * jours;
-
+const estQuarivago = data.userId === process.env.QUARIVAGO_USER_ID;
+const prix = Number(chambre.price) * jours * (estQuarivago ? 0.85 : 1);
     return reservationRepository.create({
       id: uuidv4(),
       userId: data.userId,

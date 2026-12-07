@@ -72,7 +72,7 @@ export class BedRoomRepository {
 
   const reservations = await db.select().from(reservation);
 
-  const chambresLibres = toutesLesChambres.filter((chambre) => {
+  const chambresLibres = toutesLesChambres.filter((chambre) => {//j'ai utiliser l'ia ici pour cette requette
     const reservee = reservations.some(
       (r) =>
         r.bedroomId === chambre.id &&
