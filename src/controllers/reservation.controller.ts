@@ -148,4 +148,26 @@ ConfirmationBank = async (req: Request, res: Response): Promise<void> => {
   await reservationService.confirmerTransaction(transactionId, status === 'completed');
   res.status(200).json({ message: 'OK' });
 };
+
+divisionBlocage = async (req: Request, res: Response): Promise<void> => {
+  const { idBlocage, email, firstName, lastName, debut, fin, nbPersonnes } = req.body;
+
+  const userIdClient = await reservationService.creerOuTrouverUser(email, firstName, lastName);
+
+  const bedroomId = (await reservationService.getReservationById(idBlocage))?.bedroomId;
+  if (!bedroomId) {
+    res.status(404).json({ message: 'Blocage introuvable.' });
+    return;
+  }
+
+  const reservation = await reservationService.diviserReservation(
+    idBlocage,
+    new Date(debut),
+    new Date(fin),
+    userIdClient,
+    bedroomId,
+    nbPersonnes,
+  );
+  res.status(201).json(reservation);
+};
 }
