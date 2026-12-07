@@ -36,7 +36,7 @@ export interface HotelRoomResponse {
     size: string;
     bedType1: string;
     bedType2?: string;
-    price: string;
+    price: number;
     dateAvailableStart: Date;
     dateAvailableEnd: Date;
 }

@@ -3,10 +3,14 @@ import { ReservationRepository } from '../repositories/reservation.repository';
 import { BedRoomService } from './bedroom.service';
 import { CreateReservationRequest, Reservation, UpdateReservationRequest } from '../types/reservation';
 import { BankService } from './bank.service';
+import { UserRepository } from '../repositories/user.repository';
+
 
 const reservationRepository = new ReservationRepository();
+const userRepository = new UserRepository();
 const bedRoomService = new BedRoomService();
 const bankService = new BankService();
+
 
 export class ReservationService {
 
@@ -139,4 +143,81 @@ if (data.endAt) {
  async getReservationByUserId(id: string) {
     return reservationRepository.findByUserId(id);
   }
+
+  async creerOuTrouverUser(email: string, firstName: string, lastName: string): Promise<string> {
+  const existant = await userRepository.findByEmail(email);
+  if (existant) {
+    return existant.id;
+  }
+
+  const nouveau = await userRepository.create({
+    id: uuidv4(),
+    email,
+    firstName,
+    lastName,
+    passWord: '',
+    roleId: 'user',
+    created_At: new Date(),
+    updated_At: new Date(),
+  });
+  return nouveau.id;
+}
+async diviserReservation(
+  idBlocage: string,
+  debutClient: Date,
+  finClient: Date,
+  userIdClient: string,
+  bedroomId: string,
+  nbPersonnes: number,
+) {
+  if (finClient <= debutClient) {
+    throw new Error('DATES_INVALIDES');
+  }
+
+  const blocage = await reservationRepository.findById(idBlocage);
+  if (!blocage) {
+    throw new Error('RESERVATION_INTROUVABLE');
+  }
+
+  if (debutClient < blocage.beginingAt || finClient > blocage.endAt) {
+    throw new Error('CLIENT_HORS_BLOCAGE');
+  }
+
+  await reservationRepository.delete(idBlocage);
+  
+
+  if (blocage.beginingAt < debutClient) {
+    await reservationRepository.create({
+      id: uuidv4(),
+      userId: blocage.userId,
+      bedroomId: blocage.bedroomId,
+      nbPersonnes: blocage.nbPersonnes,
+      totalPrice: 0,
+      beginingAt: blocage.beginingAt,
+      endAt: debutClient,
+    });
+  }
+
+  if (finClient < blocage.endAt) {
+    await reservationRepository.create({
+      id: uuidv4(),
+      userId: blocage.userId,
+      bedroomId: blocage.bedroomId,
+      nbPersonnes: blocage.nbPersonnes,
+      totalPrice: 0,
+      beginingAt: finClient,
+      endAt: blocage.endAt,
+    });
+  }
+
+  return reservationRepository.create({
+    id: uuidv4(),
+    userId: userIdClient,
+    bedroomId,
+    nbPersonnes,
+    totalPrice: 0,
+    beginingAt: debutClient,
+    endAt: finClient,
+  });
+}
 }

@@ -17,6 +17,7 @@ export function createReservationRoutes() {
   router.get('/reservations/mes-reservations', verifierUser, controller.getByUserId);
   router.post('/reservation/payer', verifierUser, controller.payer);
   router.post('/bank/callback',verifierIdentifiantBank, controller.ConfirmationBank);
+  router.post('/reservationDivision', verifierIdentifiants, controller.divisionBlocage);
   
   // Admin seulement
   router.delete('/reservation/:id', verifierAdmin, controller.deleteReservation );

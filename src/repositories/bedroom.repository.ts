@@ -57,7 +57,18 @@ export class BedRoomRepository {
   }
 
   async findHotelRooms(debut: Date, fin: Date): Promise<HotelRoomResponse[]> {
-  const toutesLesChambres = await db.select().from(bedRooms);
+  const toutesLesChambres = await db
+    .select({
+      id: bedRooms.id,
+      bedroomsNumber: bedRooms.bedroomsNumber,
+      sizeInMeterSquare: bedRooms.sizeInMeterSquare,
+      price: bedRooms.price,
+      bedType1: bed1.description,
+      bedType2: bed2.description,
+    })
+    .from(bedRooms)
+    .innerJoin(bed1, eq(bedRooms.bed1Id, bed1.id))
+    .leftJoin(bed2, eq(bedRooms.bed2Id, bed2.id));
 
   const reservations = await db.select().from(reservation);
 
@@ -75,9 +86,9 @@ export class BedRoomRepository {
   return chambresLibres.map((chambre) => ({
     noChamber: String(chambre.bedroomsNumber),
     size: chambre.sizeInMeterSquare,
-    bedType1: '',
-    bedType2: undefined,
-    price: chambre.price,
+    bedType1: chambre.bedType1,
+    bedType2: chambre.bedType2 ?? undefined,
+    price: +chambre.price * 0.85,
     dateAvailableStart: debut,
     dateAvailableEnd: fin,
   }));
