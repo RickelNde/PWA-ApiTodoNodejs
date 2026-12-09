@@ -8,19 +8,25 @@ export function createReservationRoutes() {
   const router = Router();
   const controller = new ReservationController();
 
-  // Users et admins
+  // Users et admins (site de l'hôtel)
   router.get('/reservations', verifierUser, controller.getAll);
   router.get('/reservation/:id', verifierUser, controller.getById);
   router.post('/reservation', verifierUser, controller.create);
   router.patch('/reservation/:id', verifierUser, controller.update);
-  router.post('/reservationByQuarivago', verifierIdentifiants, controller.createReservationByQuarivago);
   router.get('/reservations/mes-reservations', verifierUser, controller.getByUserId);
   router.post('/reservation/payer', verifierUser, controller.payer);
-  router.post('/bank/callback',verifierIdentifiantBank, controller.ConfirmationBank);
-  router.post('/reservationDivision', verifierIdentifiants, controller.divisionBlocage);
-  
+
+  // Callback de la banque pour les clients de l'hôtel
+  router.post('/bank/callback', verifierIdentifiantBank, controller.ConfirmationBank);
+
+  // Quarivago : demande de réservation (crée en pending, demande le paiement)
+router.post('/reservationByQuarivago', verifierIdentifiants, controller.createReservationByQuarivago);
+
+  // Quarivago : retour de la banque (met à jour le statut, prévient Quarivago)
+  router.post('/payment/:transactionId', controller.recevoirRetourBanque);
+
   // Admin seulement
-  router.delete('/reservation/:id', verifierAdmin, controller.deleteReservation );
+  router.delete('/reservation/:id', verifierAdmin, controller.deleteReservation);
 
   return router;
 }
