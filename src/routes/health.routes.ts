@@ -6,6 +6,8 @@ export const createHealthRoutes = (): Router => {
 
   router.get('/health', async (req: Request, res: Response): Promise<void> => {
     const timestamp = new Date().toISOString();
+
+    console.log("test")
     
     try {
       const dbResult = await testConnection();

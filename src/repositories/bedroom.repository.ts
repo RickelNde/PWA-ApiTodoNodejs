@@ -11,12 +11,14 @@ const bed2 = alias(bedType, 'bed2');
 export class BedRoomRepository {
 
   async findAll(): Promise<BedRoom[]> {
-    const result = await db.select().from(bedRooms).orderBy(bedRooms.bedroomsNumber);
+    const result = await db.select().from(bedRooms).
+    orderBy(bedRooms.bedroomsNumber);
     return result.map(this.mapToBedRoom);
   }
 
   async findById(id: string): Promise<BedRoom | null> {
-    const result = await db.select().from(bedRooms).where(eq(bedRooms.id, id)).limit(1);
+    const result = await db.select().from(bedRooms)
+    .where(eq(bedRooms.id, id)).limit(1);
     return result.length > 0 ? this.mapToBedRoom(result[0]) : null;
   }
 

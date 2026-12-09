@@ -2,7 +2,9 @@ import { NextFunction, Request, Response } from 'express';
 import { ReservationService } from '../services/reservation.service';
 import { CreateReservationRequest, UpdateReservationRequest } from '../types/reservation';
 import { verifyToken } from '../types/jwt';
+import { BankService } from '../services/bank.service';
 
+const bankService = new BankService();
 const reservationService = new ReservationService();
 
 export class ReservationController {
@@ -72,6 +74,19 @@ export class ReservationController {
     next(error);
   }
 };
+payer = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    console.log("Allo")
+    const { id: userId } = verifyToken(req.cookies.token);
+    const { id, senderEmail, senderPassword } = req.body;
+
+    const reservation = await reservationService.payerReservation(id, userId, senderEmail, senderPassword);
+    console.log("Allo")
+    res.status(200).json(reservation);
+  } catch (error) {
+    next(error);
+  }
+};
 
   update = async (req: Request<{ id: string }>, res: Response, next: NextFunction): Promise<void> => {
     const data: UpdateReservationRequest = req.body;
@@ -118,8 +133,8 @@ export class ReservationController {
       next(error);
     }
   };
-  createReservationByQuarivago = async (req: Request, res: Response): Promise<void> => {
-  const { noChamber, nbPersonnes, beginingAt, endAt } = req.body;
+createReservationByQuarivago = async (req: Request, res: Response): Promise<void> => {
+  const { noChamber, nbPersonnes, beginingAt, endAt, senderEmail, senderPassword } = req.body;
 
   const bedroomId = await reservationService.getBedroomIdByNumero(noChamber);
   if (!bedroomId) {
@@ -127,25 +142,34 @@ export class ReservationController {
     return;
   }
 
-  const reservation = await reservationService.createReservation({
-    userId: process.env.QUARIVAGO_USER_ID!,
-    bedroomId,
-    nbPersonnes,
-    beginingAt,
-    endAt,
-  });
-  res.status(201).json(reservation);
+  try {
+    const reservation = await reservationService.createReservation({
+      userId: process.env.QUARIVAGO_USER_ID!,
+      bedroomId,
+      nbPersonnes,
+      beginingAt,
+      endAt,
+    });
+    const transactionId = await bankService.demanderPaiement(
+      senderEmail,
+      senderPassword,
+      process.env.HOTEL_EMAIL!,
+      reservation.totalPrice,
+    );
+    await reservationService.enregistrerTransaction(reservation.id, transactionId);
+    res.status(200).json({ transactionId });
+  }catch (error) {
+  console.error('Erreur reservationByQuarivago :', error);
+  res.status(502).json({ message: 'Réservation ou paiement impossible.' });
+}
 };
-payer = async (req: Request, res: Response): Promise<void> => {
-  const { id, user_bank, mdp_bank } = req.body;
-  const reservation = await reservationService.payer(id, user_bank, mdp_bank);
-  res.status(200).json(reservation);
-};
+
 
 ConfirmationBank = async (req: Request, res: Response): Promise<void> => {
-  const { transactionId, status } = req.body;
+  const { transactionId } = req.body;
 
-  await reservationService.confirmerTransaction(transactionId, status === 'completed');
+  const statut = await bankService.StatutTransaction(transactionId);
+  await reservationService.confirmerTransaction(transactionId, statut === 'completed');
   res.status(200).json({ message: 'OK' });
 };
 
@@ -169,5 +193,23 @@ divisionBlocage = async (req: Request, res: Response): Promise<void> => {
     nbPersonnes,
   );
   res.status(201).json(reservation);
+};
+recevoirRetourBanque = async (req: Request<{ transactionId: string }>, res: Response): Promise<void> => {
+  const { transactionId } = req.params;
+
+  const statut = await bankService.StatutTransaction(transactionId);
+  await reservationService.confirmerTransaction(transactionId, statut === 'completed');
+
+  await fetch(`${process.env.QUARIVAGO_CALLBACK_URL}/payment/${transactionId}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-app-id': process.env.QUARIVAGO_APP_ID!,
+      'x-client-id': process.env.QUARIVAGO_CLIENT_ID!,
+    },
+    body: JSON.stringify({ status: statut }),
+  });
+
+  res.status(200).send('OK');
 };
 }

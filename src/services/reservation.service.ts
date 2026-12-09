@@ -26,14 +26,24 @@ export class ReservationService {
   return reservationRepository.findBedroomIdByNumber(numero);
 }
 
-async payer(id: string, userBank: string, mdpBank: string) {
+async payerReservation(id: string, userId: string, senderEmail: string, senderPassword: string) {
+    console.log("Allo")
   const reservation = await reservationRepository.findById(id);
   if (!reservation) {
     throw new Error('RESERVATION_INTROUVABLE');
   }
+  if (reservation.userId !== userId) {
+    throw new Error('NON_AUTORISE');
+  }
 
-  const reponse: any = await bankService.demanderPaiement(userBank, mdpBank, reservation.totalPrice);
-  return reservationRepository.updateTransaction(id, reponse.transactionId, 'pending');
+  const transactionId = await bankService.demanderPaiement(
+    senderEmail,
+    senderPassword,
+    process.env.HOTEL_EMAIL!,
+    reservation.totalPrice,
+  );
+  console.log(transactionId)
+  return reservationRepository.updateTransaction(id, transactionId, 'pending');
 }
 async confirmerTransaction(transactionId: string, reussi: boolean) {
   const reservation = await reservationRepository.findByTransactionId(transactionId);
@@ -62,6 +72,13 @@ async confirmerTransaction(transactionId: string, reussi: boolean) {
     if (data.nbPersonnes > chambre.nbMaxClients) {
       throw new Error('TROP_DE_PERSONNES');
     }
+    const reservations = await reservationRepository.findAll();
+
+   for (const r of reservations) {
+  if (r.bedroomId === data.bedroomId && r.beginingAt < fin && r.endAt > debut) {
+    throw new Error('CHAMBRE_INDISPONIBLE');
+  }
+}
 const jours = (fin.getTime() - debut.getTime()) / (1000 * 60 * 60 * 24);
 const estQuarivago = data.userId === process.env.QUARIVAGO_USER_ID;
 const prix = Number(chambre.price) * jours * (estQuarivago ? 0.85 : 1);
@@ -75,7 +92,9 @@ const prix = Number(chambre.price) * jours * (estQuarivago ? 0.85 : 1);
       endAt: fin,
     });
   }
-
+ async enregistrerTransaction(id: string, transactionId: string) {
+  return reservationRepository.updateTransaction(id, transactionId, 'pending');
+}
   async updateReservation(id: string, data: UpdateReservationRequest) {
     const existante = await reservationRepository.findById(id);
     if (!existante) {
@@ -118,7 +137,7 @@ if (data.endAt) {
     if (nbPersonnes > chambre.nbMaxClients) {
       throw new Error('TROP_DE_PERSONNES');
     }
-
+ 
     return reservationRepository.update(id, {
       bedroomId,
       nbPersonnes,
