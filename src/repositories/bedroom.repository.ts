@@ -58,7 +58,11 @@ export class BedRoomRepository {
     await db.delete(bedRooms).where(eq(bedRooms.id, id));
   }
 
-  async findHotelRooms(debut: Date, fin: Date): Promise<HotelRoomResponse[]> {
+async findHotelRooms(debut: Date, fin: Date): Promise<HotelRoomResponse[]> {
+  if (isNaN(debut.getTime()) || isNaN(fin.getTime()) || fin <= debut) {
+    throw new Error('DATES_INVALIDES');
+  }
+
   const toutesLesChambres = await db
     .select({
       id: bedRooms.id,
@@ -74,7 +78,7 @@ export class BedRoomRepository {
 
   const reservations = await db.select().from(reservation);
 
-  const chambresLibres = toutesLesChambres.filter((chambre) => {//j'ai utiliser l'ia ici pour cette requette
+  const chambresLibres = toutesLesChambres.filter((chambre) => {//
     const reservee = reservations.some(
       (r) =>
         r.bedroomId === chambre.id &&
