@@ -57,22 +57,23 @@ export class ReservationRepository {
     await db.update(reservation).set({ transactionId, status }).where(eq(reservation.id, id));
     return this.findById(id);
   }
-  async findByUserId(userId: string) {
-    return await db
-      .select({
-        id: reservation.id,
-        beginingAt: reservation.beginingAt,
-        endAt: reservation.endAt,
-        nbPersonnes: reservation.nbPersonnes,
-        status: reservation.status,
-        noChambre: bedRooms.bedroomsNumber,
-        price: bedRooms.price,
-        totalPrice: reservation.totalPrice
-      })
-      .from(reservation)
-      .innerJoin(bedRooms, eq(reservation.bedroomId, bedRooms.id))
-      .where(eq(reservation.userId, userId));
-  }
+ async findByUserId(userId: string) {
+  return await db
+    .select({
+      id: reservation.id,
+      beginingAt: reservation.beginingAt,
+      endAt: reservation.endAt,
+      nbPersonnes: reservation.nbPersonnes,
+      status: reservation.status,
+      noChambre: bedRooms.bedroomsNumber,
+      price: bedRooms.price,
+      totalPrice: reservation.totalPrice,
+      transactionId: reservation.transactionId,
+    })
+    .from(reservation)
+    .innerJoin(bedRooms, eq(reservation.bedroomId, bedRooms.id))
+    .where(eq(reservation.userId, userId));
+}
   async findBedroomIdByNumber(numero: string) {
   const result = await db.select().from(bedRooms);
   const chambre = result.find((c) => c.bedroomsNumber === Number(numero));
