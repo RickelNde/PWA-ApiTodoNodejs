@@ -20,6 +20,7 @@ before(async () => {
     .expect(200);
 });
 
+
 describe('GET /api/bedrooms', () => {
   it('retourne 200 et une liste sans connexion', async () => {
     const response = await request(app).get('/api/bedrooms').expect(200);
