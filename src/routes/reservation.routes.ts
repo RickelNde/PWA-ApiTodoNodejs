@@ -9,7 +9,7 @@ export function createReservationRoutes() {
   const controller = new ReservationController();
 
   // Users et admins (site de l'hôtel)
-  router.get('/reservations', verifierUser, controller.getAll);
+  router.get('/reservations', verifierAdmin, controller.getAll);
   router.get('/reservation/:id', verifierUser, controller.getById);
   router.post('/reservation', verifierUser, controller.create);
   router.patch('/reservation/:id', verifierUser, controller.update);
