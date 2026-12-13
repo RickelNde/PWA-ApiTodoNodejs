@@ -22,6 +22,17 @@ export class ReservationRepository {
     .limit(1);
   return result.length > 0 ? this.mapToReservation(result[0]) : null;
 }
+async trouverReservationAdmin(bedroomId: string, debut: Date, fin: Date) {
+  const deLaChambre = await db
+    .select()
+    .from(reservation)
+    .where(eq(reservation.bedroomId, bedroomId));
+
+  const reservationAdmin = deLaChambre.map(this.mapToReservation).find(
+    (r) => r.beginingAt <= debut && r.endAt >= fin,
+  );
+  return reservationAdmin ?? null;
+}
 
   async create(data: {
     id: string;

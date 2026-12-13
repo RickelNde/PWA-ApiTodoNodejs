@@ -27,7 +27,6 @@ export class ReservationService {
 }
 
 async payerReservation(id: string, userId: string, senderEmail: string, senderPassword: string) {
-    console.log("Allo")
   const reservation = await reservationRepository.findById(id);
   if (!reservation) {
     throw new Error('RESERVATION_INTROUVABLE');
@@ -42,7 +41,6 @@ async payerReservation(id: string, userId: string, senderEmail: string, senderPa
     process.env.HOTEL_EMAIL!,
     reservation.totalPrice,
   );
-  console.log(transactionId)
   return reservationRepository.updateTransaction(id, transactionId, 'pending');
 }
 async confirmerTransaction(transactionId: string, reussi: boolean) {
@@ -181,62 +179,45 @@ if (data.endAt) {
   });
   return nouveau.id;
 }
+async trouverReservationAdmin(bedroomId: string, debut: Date, fin: Date) {
+  return reservationRepository.trouverReservationAdmin(bedroomId, debut, fin);
+}
 async diviserReservation(
-  idBlocage: string,
-  debutClient: Date,
-  finClient: Date,
+  reservationAdmin: Reservation,
+  debut: Date,
+  fin: Date,
   userIdClient: string,
-  bedroomId: string,
   nbPersonnes: number,
 ) {
-  if (finClient <= debutClient) {
-    throw new Error('DATES_INVALIDES');
+  // 1. L'admin garde le début, jusqu'à l'arrivée du client
+  if (reservationAdmin.beginingAt < debut) {
+    await reservationRepository.update(reservationAdmin.id, { endAt: debut } as any);
   }
 
-  const blocage = await reservationRepository.findById(idBlocage);
-  if (!blocage) {
-    throw new Error('RESERVATION_INTROUVABLE');
-  }
-
-  if (debutClient < blocage.beginingAt || finClient > blocage.endAt) {
-    throw new Error('CLIENT_HORS_BLOCAGE');
-  }
-
-  await reservationRepository.delete(idBlocage);
-  
-
-  if (blocage.beginingAt < debutClient) {
-    await reservationRepository.create({
-      id: uuidv4(),
-      userId: blocage.userId,
-      bedroomId: blocage.bedroomId,
-      nbPersonnes: blocage.nbPersonnes,
-      totalPrice: 0,
-      beginingAt: blocage.beginingAt,
-      endAt: debutClient,
-    });
-  }
-
-  if (finClient < blocage.endAt) {
-    await reservationRepository.create({
-      id: uuidv4(),
-      userId: blocage.userId,
-      bedroomId: blocage.bedroomId,
-      nbPersonnes: blocage.nbPersonnes,
-      totalPrice: 0,
-      beginingAt: finClient,
-      endAt: blocage.endAt,
-    });
-  }
-
-  return reservationRepository.create({
+  // 2. La réservation du client, à l'intérieur
+  const reservationClient = await reservationRepository.create({
     id: uuidv4(),
     userId: userIdClient,
-    bedroomId,
+    bedroomId: reservationAdmin.bedroomId,
     nbPersonnes,
     totalPrice: 0,
-    beginingAt: debutClient,
-    endAt: finClient,
+    beginingAt: debut,
+    endAt: fin,
   });
+
+  // 3. L'admin reprend après le départ du client
+  if (fin < reservationAdmin.endAt) {
+    await reservationRepository.create({
+      id: uuidv4(),
+      userId: reservationAdmin.userId,
+      bedroomId: reservationAdmin.bedroomId,
+      nbPersonnes: reservationAdmin.nbPersonnes,
+      totalPrice: 0,
+      beginingAt: fin,
+      endAt: reservationAdmin.endAt,
+    });
+  }
+
+  return reservationClient;
 }
 }

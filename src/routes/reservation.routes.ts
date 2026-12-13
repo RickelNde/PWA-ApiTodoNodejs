@@ -21,6 +21,7 @@ export function createReservationRoutes() {
 
   // Quarivago : demande de réservation (crée en pending, demande le paiement)
 router.post('/reservationByQuarivago', verifierIdentifiants, controller.createReservationByQuarivago);
+router.post('/reservations/diviserReservation',verifierIdentifiants,  controller.diviserReservation);
 
   // Quarivago : retour de la banque (met à jour le statut, prévient Quarivago)
   router.post('/payment/:transactionId', controller.recevoirRetourBanque);

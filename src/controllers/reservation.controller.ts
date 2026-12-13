@@ -173,25 +173,34 @@ ConfirmationBank = async (req: Request, res: Response): Promise<void> => {
   res.status(200).json({ message: 'OK' });
 };
 
-divisionBlocage = async (req: Request, res: Response): Promise<void> => {
-  const { idBlocage, email, firstName, lastName, debut, fin, nbPersonnes } = req.body;
+diviserReservation = async (req: Request, res: Response): Promise<void> => {
+  const { noChamber, nbPersonnes, begginingAt, endAt, email } = req.body;
 
-  const userIdClient = await reservationService.creerOuTrouverUser(email, firstName, lastName);
+  const debut = new Date(begginingAt);
+  const fin = new Date(endAt);
 
-  const bedroomId = (await reservationService.getReservationById(idBlocage))?.bedroomId;
+  const bedroomId = await reservationService.getBedroomIdByNumero(String(noChamber));
   if (!bedroomId) {
-    res.status(404).json({ message: 'Blocage introuvable.' });
+    res.status(404).json({ message: 'Chambre introuvable.' });
     return;
   }
 
+  const reservationAdmin = await reservationService.trouverReservationAdmin(bedroomId, debut, fin);
+  if (!reservationAdmin) {
+    res.status(409).json({ message: 'Aucune réservation ne couvre cette période.' });
+    return;
+  }
+
+  const userIdClient = await reservationService.creerOuTrouverUser(email, '', '');
+
   const reservation = await reservationService.diviserReservation(
-    idBlocage,
-    new Date(debut),
-    new Date(fin),
+    reservationAdmin,
+    debut,
+    fin,
     userIdClient,
-    bedroomId,
-    nbPersonnes,
+    Number(nbPersonnes),
   );
+
   res.status(201).json(reservation);
 };
 recevoirRetourBanque = async (req: Request<{ transactionId: string }>, res: Response): Promise<void> => {
