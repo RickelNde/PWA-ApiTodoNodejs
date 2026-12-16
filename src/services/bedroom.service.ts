@@ -60,4 +60,7 @@ export class BedRoomService {
    async getHotelRooms(debut: string, fin: string) {
   return await bedRoomRepository.findHotelRooms(new Date(debut), new Date(fin));
 }
+async getAvailableRooms(debut: string, fin: string) {
+  return await bedRoomRepository.findAvailableRooms(new Date(debut), new Date(fin));
+}
 }

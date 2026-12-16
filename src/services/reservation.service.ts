@@ -76,7 +76,7 @@ async confirmerTransaction(transactionId: string, reussi: boolean) {
   if (r.bedroomId === data.bedroomId && r.beginingAt < fin && r.endAt > debut) {
     throw new Error('CHAMBRE_INDISPONIBLE');
   }
-}
+}//
 const jours = (fin.getTime() - debut.getTime()) / (1000 * 60 * 60 * 24);
 const estQuarivago = data.userId === process.env.QUARIVAGO_USER_ID;
 const prix = Number(chambre.price) * jours * (estQuarivago ? 0.85 : 1);

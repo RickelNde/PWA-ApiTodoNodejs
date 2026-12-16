@@ -95,4 +95,19 @@ export class BedRoomController {
       res.status(500).json({ message: 'Erreur lors de la récupération des chambres' });
     }
   }
+
+   getAvailableRooms = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const { debut, fin } = req.query;
+    if (!debut || !fin) {
+      res.status(400).json({ message: 'debut et fin sont requis.' });
+      return;
+    }
+    const rooms = await bedRoomService.getAvailableRooms(String(debut), String(fin));
+    res.status(200).json(rooms);
+  } catch (error) {
+    next(error);
+  }
+};
 }
+ 

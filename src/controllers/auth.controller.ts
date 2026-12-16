@@ -81,7 +81,9 @@ export class AuthController {
 
   logout = (req: Request, res: Response): void => {
     res.clearCookie('token', optionsCookie);
-    res.status(200).json({ message: 'Déconnexion réussie.' });
+    res.status(200).json({ message: 'Déconnexio
+      
+      n réussie.' });
   };
 
 

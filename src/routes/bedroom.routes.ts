@@ -16,7 +16,9 @@ export function createBedRoomRoutes() {
   router.post('/bedroom', verifierAdmin, controller.create);
   router.patch('/bedroom/:id', verifierAdmin, controller.update);
   router.delete('/bedroom/:id', verifierAdmin, controller.delete);
-  router.get('/bedrooms/disponibles', controller.getHotelRooms);
+  router.get('/bedrooms/disponibles',verifierUser, controller.getHotelRooms);
+  router.get('/bedrooms/libres', verifierUser,controller.getAvailableRooms);
+  
 
   return router;
 }

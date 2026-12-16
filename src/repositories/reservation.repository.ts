@@ -29,7 +29,7 @@ async trouverReservationAdmin(bedroomId: string, debut: Date, fin: Date) {
     .where(eq(reservation.bedroomId, bedroomId));
 
   const reservationAdmin = deLaChambre.map(this.mapToReservation).find(
-    (r) => r.beginingAt <= debut && r.endAt >= fin,
+    (r) => r.beginingAt <= debut && r.endAt >= fin,//
   );
   return reservationAdmin ?? null;
 }

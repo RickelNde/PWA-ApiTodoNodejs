@@ -78,7 +78,7 @@ async findHotelRooms(debut: Date, fin: Date): Promise<HotelRoomResponse[]> {
 
   const reservations = await db.select().from(reservation);
 
-  const chambresLibres = toutesLesChambres.filter((chambre) => {//
+  const chambresLibres = toutesLesChambres.filter((chambre) => {//j'ai utiliser l'ia ici pour le filtrage ds chambres disponible pour envoyer a quadrivago
     const reservee = reservations.some(
       (r) =>
         r.bedroomId === chambre.id &&
@@ -98,6 +98,39 @@ async findHotelRooms(debut: Date, fin: Date): Promise<HotelRoomResponse[]> {
     dateAvailableStart: debut,
     dateAvailableEnd: fin,
   }));
+}
+async findAvailableRooms(debut: Date, fin: Date) {
+  if (isNaN(debut.getTime()) || isNaN(fin.getTime()) || fin <= debut) {
+    throw new Error('DATES_INVALIDES');//ici aussi
+  }
+
+  const chambres = await db
+    .select({
+      id: bedRooms.id,
+      roomTypeId: bedRooms.roomTypeId,
+      description: bedRooms.description,
+      bedroomsNumber: bedRooms.bedroomsNumber,
+      price: bedRooms.price,
+    })
+    .from(bedRooms);
+
+  const reservations = await db.select().from(reservation);
+
+  const idsReservees = new Set(
+    reservations
+      .filter((r) => r.status !== 'failed' && r.beginingAt < fin && r.endAt > debut)
+      .map((r) => r.bedroomId),
+  );
+
+  return chambres
+    .filter((chambre) => !idsReservees.has(chambre.id))
+    .map((chambre) => ({
+      id: chambre.id,
+      roomTypeId: chambre.roomTypeId,
+      description: chambre.description,
+      bedroomsNumber: chambre.bedroomsNumber,
+      price: Number(chambre.price),
+    }));
 }
 
   private mapToBedRoom(row: any): BedRoom {
