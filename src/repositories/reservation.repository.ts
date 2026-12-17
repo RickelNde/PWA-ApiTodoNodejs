@@ -29,7 +29,7 @@ async trouverReservationAdmin(bedroomId: string, debut: Date, fin: Date) {
     .where(eq(reservation.bedroomId, bedroomId));
 
   const reservationAdmin = deLaChambre.map(this.mapToReservation).find(
-    (r) => r.beginingAt <= debut && r.endAt >= fin,//
+    (r) => r.beginingAt <= debut && r.endAt >= fin,//j'ai utiliser l'ia pour filter cette requete ici
   );
   return reservationAdmin ?? null;
 }
@@ -87,7 +87,7 @@ async trouverReservationAdmin(bedroomId: string, debut: Date, fin: Date) {
 }
   async findBedroomIdByNumber(numero: string) {
   const result = await db.select().from(bedRooms);
-  const chambre = result.find((c) => c.bedroomsNumber === Number(numero));
+  const chambre = result.find((c) => c.bedroomsNumber === Number(numero));//find parcourt la liste et renvoie le premier élément qui respecte la condition
 
   return chambre?.id;
   }

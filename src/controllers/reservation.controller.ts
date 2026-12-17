@@ -123,6 +123,7 @@ annuler = async (req: Request<{ id: string }>, res: Response): Promise<void> => 
   } catch (error: any) {
     res.status(400).json({ message: error.message });
   }
+  
 };
 createReservationByQuarivago = async (req: Request, res: Response): Promise<void> => {
   const { noChamber, nbPersonnes, beginingAt, endAt, senderEmail, senderPassword } = req.body;

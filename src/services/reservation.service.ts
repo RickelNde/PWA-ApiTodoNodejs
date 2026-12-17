@@ -95,53 +95,17 @@ const prix = Number(chambre.price) * jours * (estQuarivago ? 0.85 : 1);
 }
   async updateReservation(id: string, data: UpdateReservationRequest) {
     const existante = await reservationRepository.findById(id);
-    if (!existante) {
-      throw new Error('RESERVATION_INTROUVABLE');
+    if (!existante || existante.status !== 'pending') {
+      throw new Error('RESERVATION_INVALIDE');
     }
 
-    if (existante.status === 'approved') {
-      throw new Error('RESERVATION_DEJA_PAYEE');
-    }
-
-let bedroomId = existante.bedroomId;
-if (data.bedroomId) {
-  bedroomId = data.bedroomId;
-}
-
-let nbPersonnes = existante.nbPersonnes;
-if (data.nbPersonnes) {
-  nbPersonnes = data.nbPersonnes;
-}
-
-let debut = existante.beginingAt;
-if (data.beginingAt) {
-  debut = new Date(data.beginingAt);
-}
-
-let fin = existante.endAt;
-if (data.endAt) {
-  fin = new Date(data.endAt);
-}
-
-    if (fin <= debut) {
-      throw new Error('DATES_INVALIDES');
-    }
-
-    const chambre = await bedRoomService.getBedRoomById(bedroomId);
-    if (!chambre) {
-      throw new Error('CHAMBRE_INTROUVABLE');
-    }
-
-    if (nbPersonnes > chambre.nbMaxClients) {
+    const chambre = await bedRoomService.getBedRoomById(existante.bedroomId);
+    const nbPersonnes = Number(data.nbPersonnes);
+    if (chambre && nbPersonnes > chambre.nbMaxClients) {
       throw new Error('TROP_DE_PERSONNES');
     }
- 
-    return reservationRepository.update(id, {
-      bedroomId,
-      nbPersonnes,
-      beginingAt: debut,
-      endAt: fin,
-    });
+
+    return reservationRepository.update(id, { nbPersonnes });
   }
 
  async getReservationByUserId(id: string) {
@@ -177,8 +141,8 @@ async diviserReservation(
   nbPersonnes: number,
 ) {
 
-  if (reservationAdmin.beginingAt < debut) {
-    await reservationRepository.update(reservationAdmin.id, { endAt: debut } as any);
+    if (reservationAdmin.beginingAt < debut) {
+    await reservationRepository.update(reservationAdmin.id, { endAt: debut });
   }
 
   const reservationClient = await reservationRepository.create({
@@ -211,8 +175,8 @@ async annulerReservation(id: string, userId: string, role: string) {
   if (!existante || (existante.userId !== userId && role !== 'admin')) {
     throw new Error('NON_AUTORISE');
   }
-  if (['completed', 'approved'].includes(existante.status)) {
-    throw new Error('RESERVATION_DEJA_PAYEE');
+if (existante.status !== 'pending') {
+    throw new Error('RESERVATION_NON_ANNULABLE');
   }
   return reservationRepository.updateStatus(id, 'cancelled');
 }

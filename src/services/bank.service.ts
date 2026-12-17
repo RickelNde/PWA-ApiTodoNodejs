@@ -46,33 +46,7 @@ async StatutTransaction(transactionId: string): Promise<string> {
   const data: any = await response.json();
   return data.status;
 }
-//  async demanderPaiementQuarivago(montant: number, quarivagoAppId: string, quarivagoClientId: string, senderEmail: string,
-//   senderPassword: string,
-//   recipientEmail: string,): Promise<string> {
-//   const response = await fetch(`${process.env.BANK_API_URL}/transaction/payment`, {
-//     method: 'POST',
-//     headers: {
-//       'Content-Type': 'application/json',
-//       'app-id-quadrivago': quarivagoAppId,
-//       'client-id-quadrivago': quarivagoClientId,
-//       'app-id-hotel': process.env.BANK_APP_ID!,
-//       'client-id-hotel': process.env.BANK_CLIENT_ID!,
-//     },
-//     body: JSON.stringify({
-//       senderEmail,
-//       senderPassword,
-//       recipientEmail,
-//       amount: montant.toFixed(2),
-//     }),
-//   });
 
-//   if (!response.ok) {
-//     throw new Error(`Banque ${response.status}`);
-//   }
-
-//   const data: any = await response.json();
-//   return data.transactionId;
-// }
 
 
 }
