@@ -12,7 +12,7 @@ export function createReservationRoutes() {
   router.get('/reservations', verifierAdmin, controller.getAll);
   router.get('/reservation/:id', verifierUser, controller.getById);
   router.post('/reservation', verifierUser, controller.create);
-  router.patch('/reservation/:id', verifierUser, controller.update);
+  router.patch('/reservation/:id', verifierAdmin, controller.update);
   router.get('/reservations/mes-reservations', verifierUser, controller.getByUserId);
   router.post('/reservation/payer', verifierUser, controller.payer);
   router.post('/reservation/:id/annuler', verifierUser, controller.annuler);
