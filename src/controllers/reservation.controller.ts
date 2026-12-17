@@ -115,24 +115,15 @@ payer = async (req: Request, res: Response, next: NextFunction): Promise<void> =
     }
   };
 
-  deleteReservation = async (req: Request<{ id: string }>, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      const id = req.params.id;
-      const deleted = await reservationService.deleteReservation(id);
-
-      if (!deleted) {
-        res.status(404).json({ message: 'Réservation introuvable.' });
-        return;
-      }
-      res.status(204).send();
-    } catch (error: any) {
-      if (error.message === 'RESERVATION_DEJA_PAYEE') {
-        res.status(409).json({ message: 'Cette réservation est déjà payée.' });
-        return;
-      }
-      next(error);
-    }
-  };
+annuler = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+  try {
+    const user = verifyToken(req.cookies.token);
+    const reservation = await reservationService.annulerReservation(req.params.id, user.id, user.role);
+    res.status(200).json(reservation);
+  } catch (error: any) {
+    res.status(400).json({ message: error.message });
+  }
+};
 createReservationByQuarivago = async (req: Request, res: Response): Promise<void> => {
   const { noChamber, nbPersonnes, beginingAt, endAt, senderEmail, senderPassword } = req.body;
 

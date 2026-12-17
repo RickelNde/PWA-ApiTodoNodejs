@@ -81,7 +81,13 @@ export class AuthController {
     res.clearCookie('token', optionsCookie);
     res.status(200).json({ message: 'Déconnexion réussie.' });
   };
-
+  getUsers = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      res.status(200).json(await authService.getUsers());
+    } catch (error) {
+      next(error);
+    }
+  };
   me = (req: Request, res: Response): void => {
     const token = req.cookies?.token;
 

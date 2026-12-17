@@ -35,7 +35,9 @@ export class AuthService {
     return await userRepository.create(user)
      
   }
-
+  async getUsers() {
+    return userRepository.findAll();
+  }
   async login(email: string, passWord: string): Promise<Omit<User, 'passWord'> | null> {
     const user = await userRepository.findByEmail(email);
     if (!user) return null;

@@ -144,19 +144,6 @@ if (data.endAt) {
     });
   }
 
- async deleteReservation(id: string): Promise<Reservation | null> {
-  const existant = await this.getReservationById(id);
-  if (!existant) {
-    return null;
-  }
-
-  if (existant.status === 'approved') {
-    throw new Error('RESERVATION_DEJA_PAYEE');
-  }
-
-  await reservationRepository.delete(id);
-  return existant;
-}
  async getReservationByUserId(id: string) {
     return reservationRepository.findByUserId(id);
   }
@@ -189,12 +176,11 @@ async diviserReservation(
   userIdClient: string,
   nbPersonnes: number,
 ) {
-  // 1. L'admin garde le début, jusqu'à l'arrivée du client
+
   if (reservationAdmin.beginingAt < debut) {
     await reservationRepository.update(reservationAdmin.id, { endAt: debut } as any);
   }
 
-  // 2. La réservation du client, à l'intérieur
   const reservationClient = await reservationRepository.create({
     id: uuidv4(),
     userId: userIdClient,
@@ -205,7 +191,7 @@ async diviserReservation(
     endAt: fin,
   });
 
-  // 3. L'admin reprend après le départ du client
+ 
   if (fin < reservationAdmin.endAt) {
     await reservationRepository.create({
       id: uuidv4(),
@@ -219,5 +205,15 @@ async diviserReservation(
   }
 
   return reservationClient;
+}
+async annulerReservation(id: string, userId: string, role: string) {
+  const existante = await reservationRepository.findById(id);
+  if (!existante || (existante.userId !== userId && role !== 'admin')) {
+    throw new Error('NON_AUTORISE');
+  }
+  if (['completed', 'approved'].includes(existante.status)) {
+    throw new Error('RESERVATION_DEJA_PAYEE');
+  }
+  return reservationRepository.updateStatus(id, 'cancelled');
 }
 }

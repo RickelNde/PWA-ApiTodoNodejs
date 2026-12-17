@@ -45,4 +45,16 @@ export class UserRepository {
     updated_At: row.updated_At,
   };
 }
+  async findAll() {
+    return await db
+      .select({
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        email: users.email,
+        roleId: users.roleId,
+        created_At: users.created_At,
+      })
+      .from(users);
+  }
 }

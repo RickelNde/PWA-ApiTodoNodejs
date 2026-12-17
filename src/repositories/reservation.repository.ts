@@ -92,6 +92,11 @@ async trouverReservationAdmin(bedroomId: string, debut: Date, fin: Date) {
   return chambre?.id;
   }
 
+  async updateStatus(id: string, status: string): Promise<Reservation | null> {
+  await db.update(reservation).set({ status }).where(eq(reservation.id, id));
+  return this.findById(id);
+}
+
   
   private mapToReservation(row: typeof reservation.$inferSelect): Reservation {
     return {

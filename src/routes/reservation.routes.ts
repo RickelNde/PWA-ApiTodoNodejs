@@ -15,6 +15,7 @@ export function createReservationRoutes() {
   router.patch('/reservation/:id', verifierUser, controller.update);
   router.get('/reservations/mes-reservations', verifierUser, controller.getByUserId);
   router.post('/reservation/payer', verifierUser, controller.payer);
+  router.post('/reservation/:id/annuler', verifierUser, controller.annuler);
 
   // Callback de la banque pour les clients de l'hôtel
   router.post('/bank/callback', verifierIdentifiantBank, controller.ConfirmationBank);
@@ -25,9 +26,6 @@ router.post('/reservations/diviserReservation',verifierIdentifiants,  controller
 
   // Quarivago : retour de la banque (met à jour le statut, prévient Quarivago)
   router.post('/payment/:transactionId', controller.recevoirRetourBanque);
-
-  // Admin seulement
-  router.delete('/reservation/:id', verifierAdmin, controller.deleteReservation);
 
   return router;
 }
